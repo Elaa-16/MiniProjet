@@ -1,6 +1,12 @@
 # MiniProjet
 
-## Description du projet
+## Description du projet:
+## Captures d’écran
+
+![Accueil](screenshots/screen1.png)  
+![Liste des personnes](screenshots/screen2.png)  
+![Ajout d'une personne](screenshots/screen3.png)
+
 Ce projet est une application web développée avec **JAX-RS (REST API)** côté backend et **JPA/Hibernate** pour la gestion de la base de données.  
 Le frontend est réalisé en **HTML, CSS et JavaScript** avec des appels aux endpoints REST via `fetch()`.  
 
