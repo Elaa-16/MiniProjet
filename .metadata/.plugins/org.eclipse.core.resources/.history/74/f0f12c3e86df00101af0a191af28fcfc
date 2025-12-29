@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des Clients</title>
+    <style>
+        /* ===== Reset & Base ===== */
+        * { box-sizing: border-box; margin:0; padding:0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #f4f7fa; color: #333; padding: 20px; }
+
+        h1 { text-align: center; margin-bottom: 30px; color: #222; font-size: 2.5em; }
+        h2 { margin-bottom: 15px; color: #444; }
+
+        /* ===== Boutons ===== */
+        button { cursor: pointer; border: none; border-radius: 6px; padding: 10px 16px; font-weight: 500; transition: 0.2s; }
+        .btn-add { background: #28a745; color: #fff; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);}
+        .btn-add:hover { background: #218838; }
+        .btn-edit { background: #ffc107; color: #fff; }
+        .btn-edit:hover { background: #e0a800; }
+        .btn-delete { background: #dc3545; color: #fff; }
+        .btn-delete:hover { background: #c82333; }
+
+        /* ===== Table Style ===== */
+        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        th, td { padding: 12px 15px; text-align: left; }
+        th { background: #3498db; color: #fff; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        tr:nth-child(even) { background: #f8f9fb; }
+        tr:hover { background: #e2f0fb; }
+
+        /* ===== Modals ===== */
+        .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; animation: fadeIn 0.3s; }
+        .modal-content { background: #fff; padding: 25px; border-radius: 12px; width: 400px; max-width: 90%; position: relative; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+        .modal h2 { margin-bottom: 20px; font-size: 1.5em; color: #333; }
+        .close { position: absolute; top:10px; right:15px; font-size: 22px; cursor: pointer; color: #888; }
+        .close:hover { color: #333; }
+        .modal form input { width: 100%; padding: 10px 12px; margin-bottom: 15px; border-radius: 6px; border:1px solid #ccc; font-size: 1em; }
+        .modal form button { width: 100%; font-size: 1em; padding: 10px; border-radius: 6px; }
+
+        /* ===== Search ===== */
+        #search-section { margin-bottom: 30px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        #search-section input { padding: 10px 12px; border-radius: 6px; border:1px solid #ccc; flex:1; min-width: 180px; font-size: 1em; }
+        #search-section button { background:#007bff; color:#fff; font-size: 1em; }
+        #search-section button:hover { background:#0069d9; }
+
+        /* ===== Animations ===== */
+        @keyframes fadeIn { from {opacity:0;} to{opacity:1;} }
+
+        /* ===== Responsive ===== */
+        @media(max-width: 500px){
+            .modal-content { width: 95%; }
+            table th, table td { font-size: 14px; padding:8px; }
+            button { padding: 8px 12px; font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body>
+
+<h1>Gestion des Clients</h1>
+
+<!-- Bouton Ajouter -->
+<div style="text-align:center;">
+    <button class="btn-add" id="open-add-modal">Ajouter un client</button>
+</div>
+
+<!-- Search -->
+<div id="search-section">
+    <input type="text" id="search-name" placeholder="Rechercher par nom...">
+    <button id="btn-search-name">Rechercher</button>
+</div>
+
+<!-- Tableau Clients -->
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>CIN</th>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="clients-table">
+        <!-- Dynamique via JS -->
+    </tbody>
+</table>
+
+<!-- ===== Modal Ajouter ===== -->
+<div class="modal" id="add-modal">
+    <div class="modal-content">
+        <span class="close" id="close-add">&times;</span>
+        <h2>Ajouter un client</h2>
+        <form id="form-add">
+            <input type="text" id="cin" placeholder="CIN" maxlength="8" required>
+            <input type="text" id="nom" placeholder="Nom" required>
+            <input type="email" id="email" placeholder="Email">
+            <button type="submit" class="btn-add">Ajouter</button>
+        </form>
+    </div>
+</div>
+
+<!-- ===== Modal Edit ===== -->
+<div class="modal" id="edit-modal">
+    <div class="modal-content">
+        <span class="close" id="close-edit">&times;</span>
+        <h2>Modifier le client</h2>
+        <form id="form-edit">
+            <input type="hidden" id="edit-id">
+            <input type="text" id="edit-cin" placeholder="CIN" maxlength="8" required>
+            <input type="text" id="edit-nom" placeholder="Nom" required>
+            <input type="email" id="edit-email" placeholder="Email">
+            <button type="submit" class="btn-edit">Enregistrer</button>
+        </form>
+    </div>
+</div>
+
+
+    <script src="app.js"></script>
+</body>
+</html>

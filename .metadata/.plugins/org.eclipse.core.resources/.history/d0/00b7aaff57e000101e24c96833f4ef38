@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Clients</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<!-- Modal de confirmation de suppression -->
+<div id="delete-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <i class="fas fa-exclamation-triangle modal-icon"></i>
+            <h3>Confirmer la suppression</h3>
+            <span class="close-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p id="delete-message">Êtes-vous sûr de vouloir supprimer ce client ?</p>
+            <div class="client-info">
+                <p><strong>Client:</strong> <span id="modal-client-name">-</span></p>
+                <p><strong>CIN:</strong> <span id="modal-client-cin">-</span></p>
+                <p><strong>ID:</strong> <span id="modal-client-id">-</span></p>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button id="cancel-delete" class="btn-cancel">
+                <i class="fas fa-times"></i> Annuler
+            </button>
+            <button id="confirm-delete" class="btn-delete">
+                <i class="fas fa-trash-alt"></i> Supprimer
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <header class="header">
+        <h1><i class="fas fa-users"></i> Gestion des Clients</h1>
+    </header>
+    
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-user-plus"></i>
+            <h2>Ajouter un nouveau client</h2>
+        </div>
+        <form id="form-ajout-client">
+            <div class="form-group">
+                <div class="input-group">
+                    <label for="cin"><i class="fas fa-id-card"></i> CIN (8 caractères)</label>
+                    <input type="text" id="cin" placeholder="Ex: AB123456" maxlength="8" required>
+                </div>
+                <div class="input-group">
+                    <label for="nom"><i class="fas fa-user"></i> Nom complet</label>
+                    <input type="text" id="nom" placeholder="Ex: Jean Dupont" required>
+                </div>
+                <div class="input-group">
+                    <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="email" placeholder="Ex: jean.dupont@email.com">
+                </div>
+                <button type="submit" class="btn-add">
+                    <i class="fas fa-plus"></i> Ajouter Client
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-search"></i>
+            <h2>Rechercher un client</h2>
+        </div>
+        <div class="search-section">
+            <div class="search-box">
+                <div class="input-group">
+                    <label><i class="fas fa-user-circle"></i> Rechercher par nom</label>
+                    <div class="search-input-container">
+                        <input type="text" id="search-name" placeholder="Entrez le nom du client...">
+                        <button id="btn-search-name" class="btn-search">
+                            <i class="fas fa-search"></i> Rechercher
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="search-box">
+                <div class="input-group">
+                    <label><i class="fas fa-hashtag"></i> Rechercher par ID</label>
+                    <div class="search-input-container">
+                        <input type="number" id="search-id" placeholder="Entrez l'ID du client...">
+                        <button id="btn-search-id" class="btn-search">
+                            <i class="fas fa-search"></i> Rechercher
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="client-result" class="result-container"></div>
+        <div id="search-result-name" class="result-container"></div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-list"></i>
+            <h2>Liste des clients</h2>
+        </div>
+        <div class="table-container">
+            <table id="clients-table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-hashtag"></i> ID</th>
+                        <th><i class="fas fa-id-card"></i> CIN</th>
+                        <th><i class="fas fa-user"></i> Nom</th>
+                        <th><i class="fas fa-envelope"></i> Email</th>
+                        <th><i class="fas fa-cogs"></i> Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="loading-row">
+                        <td colspan="5">
+                            <div class="loading">
+                                <i class="fas fa-spinner fa-spin"></i> Chargement des clients...
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

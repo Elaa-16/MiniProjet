@@ -1,0 +1,5 @@
+package com.miniprojet.entities;
+
+public class Client {
+
+}

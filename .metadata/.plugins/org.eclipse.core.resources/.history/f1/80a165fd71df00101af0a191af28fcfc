@@ -1,0 +1,5 @@
+package com.miniprojet.api;
+
+public class RestRouter {
+
+}

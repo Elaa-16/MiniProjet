@@ -1,0 +1,5 @@
+com\miniprojet\api\RestRouter.class
+com\miniprojet\main\Test.class
+com\miniprojet\service\ClientServiceImpl.class
+com\miniprojet\entities\Client.class
+com\miniprojet\service\ClientService.class

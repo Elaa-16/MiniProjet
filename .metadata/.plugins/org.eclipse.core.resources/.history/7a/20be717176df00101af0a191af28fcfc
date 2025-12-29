@@ -1,0 +1,64 @@
+package com.miniprojet.api;
+
+import com.miniprojet.entities.Client;
+import com.miniprojet.service.ClientService;
+import com.miniprojet.service.ClientServiceImpl;
+
+import javax.ws.rs.*;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import java.util.List;
+
+@Path("/clients")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class RestRouter {
+
+    private ClientService service = new ClientServiceImpl();
+
+    @POST
+    public Response addClient(Client client) {
+        Client c = service.addClient(client);
+        if (c != null)
+            return Response.status(Response.Status.CREATED).entity(c).build();
+        return Response.status(Response.Status.INTERNAL_SERVER_ERROR).build();
+    }
+
+    @PUT
+    @Path("/{id}")
+    public Response updateClient(@PathParam("id") Long id, Client client) {
+        Client c = service.updateClient(id, client);
+        if (c != null)
+            return Response.ok(c).build();
+        return Response.status(Response.Status.NOT_FOUND).build();
+    }
+
+    @DELETE
+    @Path("/{id}")
+    public Response deleteClient(@PathParam("id") Long id) {
+        service.deleteClient(id);
+        return Response.noContent().build();
+    }
+
+    @GET
+    @Path("/{id}")
+    public Response getClientById(@PathParam("id") Long id) {
+        Client c = service.getClientById(id);
+        if (c != null)
+            return Response.ok(c).build();
+        return Response.status(Response.Status.NOT_FOUND).build();
+    }
+
+    @GET
+    public Response getAllClients() {
+        List<Client> clients = service.getAllClients();
+        return Response.ok(clients).build();
+    }
+
+    @GET
+    @Path("/search")
+    public Response searchByName(@QueryParam("nom") String nom) {
+        List<Client> clients = service.getClientsByName(nom);
+        return Response.ok(clients).build();
+    }
+}

@@ -1,0 +1,7 @@
+INDEX VERSION 1.4+C:\Users\msi\OneDrive\Desktop\Projet\.metadata\.plugins\org.eclipse.wst.jsdt.core\indexes
+3214132835.index
+930958580.index
+2046527105.index
+3155019916.index
+3045596656.index
+1999579214.index

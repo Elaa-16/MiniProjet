@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des Clients</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h1>Gestion des Clients</h1>
+
+    <!-- Section Liste des clients -->
+    <section id="liste-clients">
+        <h2>Liste des clients</h2>
+        <table id="clients-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>CIN</th>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Les clients seront ajoutés dynamiquement ici -->
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Section Formulaire d'ajout -->
+    <section id="ajout-client">
+        <h2>Ajouter un client</h2>
+        <form id="form-ajout-client">
+            <label for="cin">CIN :</label>
+            <input type="text" id="cin" name="cin" required maxlength="8"><br>
+
+            <label for="nom">Nom :</label>
+            <input type="text" id="nom" name="nom" required><br>
+
+            <label for="email">Email :</label>
+            <input type="email" id="email" name="email"><br>
+
+            <button type="submit">Ajouter</button>
+        </form>
+    </section>
+
+    <!-- Section Recherche par Nom -->
+    <section id="recherche-nom">
+        <h2>Recherche par Nom</h2>
+        <input type="text" id="search-name" placeholder="Nom du client">
+        <button id="btn-search-name">Rechercher</button>
+        <div id="search-result-name"></div>
+    </section>
+
+    <!-- Section Recherche par ID -->
+    <section id="recherche-id">
+        <h2>Rechercher un client par ID</h2>
+        <input type="number" id="search-id" placeholder="ID du client">
+        <button id="btn-search-id">Rechercher</button>
+        <div id="client-result"></div>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>

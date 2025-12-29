@@ -1,0 +1,5 @@
+package com.miniprojet.service;
+
+public interface ClientService {
+
+}

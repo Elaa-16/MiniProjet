@@ -1,0 +1,117 @@
+// --- URL de base de l'API ---
+const API_BASE = "http://localhost:8080/MiniProjet/MiniProjet/api/clients";
+
+// --- Fonctions utilitaires pour les endpoints ---
+const API_ADD = `${API_BASE}/add/client`;
+const API_UPDATE = id => `${API_BASE}/update/client/${id}`;
+const API_DELETE = id => `${API_BASE}/delete/client/${id}`;
+const API_GET = id => `${API_BASE}/client/${id}`;
+const API_ALL = `${API_BASE}/clients`;
+const API_SEARCH = nom => `${API_BASE}/clients/search?nom=${encodeURIComponent(nom)}`;
+
+// --- Afficher tous les clients ---
+function fetchClients() {
+    fetch(API_ALL)
+        .then(res => res.json())
+        .then(clients => {
+            const tbody = document.querySelector("#clients-table tbody");
+            tbody.innerHTML = "";
+            clients.forEach(client => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${client.id}</td>
+                    <td>${client.cin}</td>
+                    <td>${client.nom}</td>
+                    <td>${client.email || ""}</td>
+                    <td>
+                        <button onclick="editClient(${client.id})">Modifier</button>
+                        <button onclick="deleteClient(${client.id})">Supprimer</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        })
+        .catch(err => console.error("Erreur fetchClients:", err));
+}
+
+// --- Ajouter un client ---
+document.getElementById("btn-search-id").addEventListener("click", () => {
+    let id = document.getElementById("search-id").value.trim();
+    if (!id) return;
+    id = parseInt(id, 10);
+
+    fetch(`${API_BASE}/${id}`)
+        .then(res => res.json())
+        .then(client => {
+            if (!client || !client.id) throw new Error("Client non trouvé");
+            const div = document.getElementById("client-result");
+            div.innerHTML = `ID: ${client.id}, CIN: ${client.cin}, Nom: ${client.nom}, Email: ${client.email || ""}`;
+        })
+        .catch(err => alert(err.message));
+});
+
+
+
+// --- Supprimer un client ---
+function deleteClient(id) {
+    fetch(API_DELETE(id), { method: "DELETE" })
+        .then(() => fetchClients())
+        .catch(err => console.error("Erreur deleteClient:", err));
+}
+
+// --- Modifier un client ---
+function editClient(id) {
+    fetch(API_GET(id))
+        .then(res => res.json())
+        .then(client => {
+            const nom = prompt("Nom :", client.nom);
+            const cin = prompt("CIN :", client.cin);
+            const email = prompt("Email :", client.email || "");
+            if (nom && cin) {
+                fetch(API_UPDATE(id), {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ nom, cin, email })
+                })
+                .then(() => fetchClients())
+                .catch(err => console.error("Erreur updateClient:", err));
+            }
+        })
+        .catch(err => alert("Client non trouvé"));
+}
+
+// --- Rechercher par ID ---
+document.getElementById("btn-search-id").addEventListener("click", () => {
+    const id = document.getElementById("search-id").value;
+    if (!id) return;
+    fetch(API_GET(id))
+        .then(res => {
+            if (res.status === 404) throw new Error("Client non trouvé");
+            return res.json();
+        })
+        .then(client => {
+            const div = document.getElementById("client-result");
+            div.innerHTML = `ID: ${client.id}, CIN: ${client.cin}, Nom: ${client.nom}, Email: ${client.email || ""}`;
+        })
+        .catch(err => alert(err.message));
+});
+
+// --- Rechercher par nom ---
+document.getElementById("btn-search-name").addEventListener("click", () => {
+    const nom = document.getElementById("search-name").value.trim();
+    if (!nom) return;
+    fetch(API_SEARCH(nom))
+        .then(res => res.json())
+        .then(clients => {
+            const div = document.getElementById("search-result-name");
+            if (clients.length === 0) {
+                div.innerHTML = "Aucun client trouvé";
+            } else {
+                div.innerHTML = clients.map(c => `ID: ${c.id}, CIN: ${c.cin}, Nom: ${c.nom}, Email: ${c.email || ""}`).join("<br>");
+            }
+        })
+        .catch(err => console.error("Erreur searchByName:", err));
+});
+
+// --- Initialisation ---
+fetchClients();

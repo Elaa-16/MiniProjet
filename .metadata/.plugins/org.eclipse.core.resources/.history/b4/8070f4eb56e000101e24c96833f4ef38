@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Clients</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Modal de confirmation de suppression -->
+<div id="delete-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h3>Confirmer la suppression</h3>
+        <p id="delete-message">Êtes-vous sûr de vouloir supprimer ce client ?</p>
+        <div class="modal-actions">
+            <button id="confirm-delete" class="btn-delete">Supprimer</button>
+            <button id="cancel-delete" class="btn-cancel">Annuler</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <h1>📋 Gestion des Clients</h1>
+    
+    <div class="card">
+        <h2>➕ Ajouter un nouveau client</h2>
+        <form id="form-ajout-client">
+            <div class="form-group">
+                <input type="text" id="cin" placeholder="CIN (8 caractères)" maxlength="8" required>
+                <input type="text" id="nom" placeholder="Nom complet" required>
+                <input type="email" id="email" placeholder="Email">
+                <button type="submit" class="btn-add">Ajouter Client</button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="card">
+        <h2>🔍 Rechercher un client</h2>
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="search-name" placeholder="Rechercher par nom...">
+                <button id="btn-search-name" class="btn-search">Rechercher</button>
+            </div>
+            <div class="search-box">
+                <input type="number" id="search-id" placeholder="Rechercher par ID...">
+                <button id="btn-search-id" class="btn-search">Rechercher</button>
+            </div>
+        </div>
+        <div id="client-result"></div>
+        <div id="search-result-name"></div>
+    </div>
+    
+    <div class="card">
+        <h2>👥 Liste des clients</h2>
+        <div class="table-container">
+            <table id="clients-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>CIN</th>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+package com.miniprojet.entities;
+
+import javax.persistence.Entity;
+
+@Entity
+@Table(name="clients")
+public class Client {
+	private Long id;
+	private String cin;
+	private String nom;
+	private String email;
+
+}

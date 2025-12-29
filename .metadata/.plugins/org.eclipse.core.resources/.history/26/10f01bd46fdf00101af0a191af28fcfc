@@ -1,0 +1,66 @@
+package com.miniprojet.service;
+
+import com.miniprojet.entities.Client;
+
+import javax.persistence.EntityManager;
+import javax.persistence.EntityManagerFactory;
+import javax.persistence.Persistence;
+import java.util.List;
+
+public class ClientServiceImpl implements ClientService {
+
+    private static EntityManagerFactory emf =
+            Persistence.createEntityManagerFactory("MiniProjet");
+
+    private EntityManager em = emf.createEntityManager();
+
+    @Override
+    public Client addClient(Client c) {
+        em.getTransaction().begin();
+        em.persist(c);
+        em.getTransaction().commit();
+        return c;
+    }
+
+    @Override
+    public Client updateClient(Long id, Client c) {
+        em.getTransaction().begin();
+        Client existing = em.find(Client.class, id);
+        if (existing != null) {
+            existing.setCin(c.getCin());
+            existing.setNom(c.getNom());
+            existing.setEmail(c.getEmail());
+        }
+        em.getTransaction().commit();
+        return existing;
+    }
+
+    @Override
+    public void deleteClient(Long id) {
+        em.getTransaction().begin();
+        Client c = em.find(Client.class, id);
+        if (c != null) {
+            em.remove(c);
+        }
+        em.getTransaction().commit();
+    }
+
+    @Override
+    public Client getClientById(Long id) {
+        return em.find(Client.class, id);
+    }
+
+    @Override
+    public List<Client> getClientsByName(String nom) {
+        return em.createQuery(
+                "SELECT c FROM Client c WHERE c.nom LIKE :nom", Client.class)
+                .setParameter("nom", "%" + nom + "%")
+                .getResultList();
+    }
+
+    @Override
+    public List<Client> getAllClients() {
+        return em.createQuery("SELECT c FROM Client c", Client.class)
+                .getResultList();
+    }
+}

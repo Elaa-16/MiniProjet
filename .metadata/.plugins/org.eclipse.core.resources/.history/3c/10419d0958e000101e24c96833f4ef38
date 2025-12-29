@@ -1,0 +1,462 @@
+// app.js
+
+const API_BASE = "http://localhost:8080/MiniProjet/MiniProjet/api";
+
+// Endpoints
+const API_ADD = `${API_BASE}/add/client`;
+const API_UPDATE = id => `${API_BASE}/update/client/${id}`;
+const API_DELETE = id => `${API_BASE}/delete/client/${id}`;
+const API_GET = id => `${API_BASE}/client/${id}`;
+const API_ALL = `${API_BASE}/clients`;
+const API_SEARCH = nom => `${API_BASE}/clients/search?nom=${encodeURIComponent(nom)}`;
+
+let editingId = null;
+let clientToDelete = null;
+
+// Modal elements
+const deleteModal = document.getElementById('delete-modal');
+const closeModal = document.querySelector('.close-modal');
+const cancelDeleteBtn = document.getElementById('cancel-delete');
+const confirmDeleteBtn = document.getElementById('confirm-delete');
+const deleteMessage = document.getElementById('delete-message');
+const modalClientName = document.getElementById('modal-client-name');
+const modalClientCin = document.getElementById('modal-client-cin');
+const modalClientId = document.getElementById('modal-client-id');
+
+// Initialize modal event listeners
+function initModal() {
+    closeModal.addEventListener('click', closeDeleteModal);
+    cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+    
+    confirmDeleteBtn.addEventListener('click', () => {
+        if (clientToDelete) {
+            performDelete(clientToDelete.id);
+            closeDeleteModal();
+        }
+    });
+    
+    window.addEventListener('click', (event) => {
+        if (event.target === deleteModal) {
+            closeDeleteModal();
+        }
+    });
+}
+
+// Open delete modal
+function openDeleteModal(id, nom, cin) {
+    clientToDelete = { id, nom, cin };
+    modalClientName.textContent = nom;
+    modalClientCin.textContent = cin;
+    modalClientId.textContent = id;
+    
+    deleteModal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+}
+
+// Close delete modal
+function closeDeleteModal() {
+    deleteModal.style.display = 'none';
+    clientToDelete = null;
+    document.body.style.overflow = 'auto';
+}
+
+// --- Afficher tous les clients ---
+function fetchClients() {
+    const tbody = document.querySelector("#clients-table tbody");
+    tbody.innerHTML = '<tr class="loading-row"><td colspan="5"><div class="loading"><i class="fas fa-spinner fa-spin"></i> Chargement des clients...</div></td></tr>';
+    
+    fetch(API_ALL)
+        .then(res => res.json())
+        .then(clients => {
+            if (clients.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Aucun client enregistré</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = clients.map(client => `
+                <tr ${editingId === client.id ? 'class="editing"' : ''}>
+                    <td>${client.id}</td>
+                    <td>${editingId === client.id ? 
+                        `<input type="text" class="edit-input" id="edit-cin-${client.id}" value="${client.cin}" maxlength="8">` : 
+                        client.cin}
+                    </td>
+                    <td>${editingId === client.id ? 
+                        `<input type="text" class="edit-input" id="edit-nom-${client.id}" value="${client.nom}">` : 
+                        client.nom}
+                    </td>
+                    <td>${editingId === client.id ? 
+                        `<input type="email" class="edit-input" id="edit-email-${client.id}" value="${client.email || ''}">` : 
+                        (client.email || '-')}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            ${editingId === client.id ? `
+                                <button class="btn-save" onclick="sauvegarderModif(${client.id})">
+                                    <i class="fas fa-save"></i> Enregistrer
+                                </button>
+                                <button class="btn-cancel" onclick="annulerModif()">
+                                    <i class="fas fa-times"></i> Annuler
+                                </button>
+                            ` : `
+                                <button class="btn-edit" onclick="editClient(${client.id})">
+                                    <i class="fas fa-edit"></i> Modifier
+                                </button>
+                                <button class="btn-delete" onclick="openDeleteModal(${client.id}, '${escapeHtml(client.nom)}', '${client.cin}')">
+                                    <i class="fas fa-trash-alt"></i> Supprimer
+                                </button>
+                            `}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        })
+        .catch(err => {
+            console.error("Erreur fetchClients:", err);
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-state error">Erreur de connexion au serveur</td></tr>';
+            showNotification('Erreur de connexion au serveur', 'error');
+        });
+}
+
+// Helper function to escape HTML
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// --- Ajouter un client ---
+document.getElementById("form-ajout-client").addEventListener("submit", e => {
+    e.preventDefault();
+    const client = {
+        cin: document.getElementById("cin").value.trim(),
+        nom: document.getElementById("nom").value.trim(),
+        email: document.getElementById("email").value.trim()
+    };
+
+    if (client.cin.length !== 8) {
+        showNotification('Le CIN doit contenir exactement 8 caractères', 'error');
+        return;
+    }
+
+    if (!client.nom) {
+        showNotification('Le nom est obligatoire', 'error');
+        return;
+    }
+
+    // Afficher un indicateur de chargement
+    const submitBtn = e.target.querySelector('.btn-add');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Ajout en cours...';
+    submitBtn.disabled = true;
+
+    fetch(API_ADD, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(client)
+    })
+    .then(res => res.json())
+    .then(() => {
+        fetchClients();
+        e.target.reset();
+        showNotification('Client ajouté avec succès !', 'success');
+    })
+    .catch(err => {
+        console.error("Erreur addClient:", err);
+        showNotification('Erreur lors de l\'ajout du client', 'error');
+    })
+    .finally(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    });
+});
+
+// --- Supprimer un client ---
+function performDelete(id) {
+    // Afficher un indicateur de chargement dans le modal
+    confirmDeleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Suppression...';
+    confirmDeleteBtn.disabled = true;
+    
+    fetch(API_DELETE(id), { method: "DELETE" })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error(`Erreur serveur: ${res.status}`);
+            }
+            return res.text();
+        })
+        .then(() => {
+            fetchClients();
+            showNotification('Client supprimé avec succès !', 'success');
+        })
+        .catch(err => {
+            console.error("Erreur deleteClient:", err);
+            showNotification('Erreur lors de la suppression', 'error');
+        })
+        .finally(() => {
+            confirmDeleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i> Supprimer';
+            confirmDeleteBtn.disabled = false;
+        });
+}
+
+// --- Modifier un client ---
+function editClient(id) {
+    if (editingId !== null) {
+        showNotification('Veuillez terminer la modification en cours', 'warning');
+        return;
+    }
+    editingId = id;
+    fetchClients();
+}
+
+// --- Sauvegarder les modifications ---
+function sauvegarderModif(id) {
+    const cin = document.getElementById(`edit-cin-${id}`).value.trim();
+    const nom = document.getElementById(`edit-nom-${id}`).value.trim();
+    const email = document.getElementById(`edit-email-${id}`).value.trim();
+    
+    if (cin.length !== 8) {
+        showNotification('Le CIN doit contenir exactement 8 caractères', 'error');
+        return;
+    }
+    
+    if (!nom) {
+        showNotification('Le nom est obligatoire', 'error');
+        return;
+    }
+    
+    fetch(API_UPDATE(id), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cin, nom, email })
+    })
+    .then(res => {
+        if (!res.ok) {
+            throw new Error(`Erreur serveur: ${res.status}`);
+        }
+        editingId = null;
+        fetchClients();
+        showNotification('Client modifié avec succès !', 'success');
+    })
+    .catch(err => {
+        console.error("Erreur updateClient:", err);
+        showNotification('Erreur lors de la modification', 'error');
+    });
+}
+
+// --- Annuler la modification ---
+function annulerModif() {
+    editingId = null;
+    fetchClients();
+}
+
+// --- Rechercher par ID ---
+document.getElementById("btn-search-id").addEventListener("click", () => {
+    let id = parseInt(document.getElementById("search-id").value.trim(), 10);
+    if (isNaN(id) || id <= 0) {
+        afficherMessage('client-result', 'Veuillez entrer un ID valide', 'error');
+        return;
+    }
+
+    // Afficher un indicateur de chargement
+    const searchBtn = document.getElementById('btn-search-id');
+    const originalText = searchBtn.innerHTML;
+    searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    searchBtn.disabled = true;
+
+    fetch(API_GET(id))
+        .then(res => {
+            if (!res.ok) throw new Error(`Client non trouvé (status ${res.status})`);
+            return res.json();
+        })
+        .then(client => {
+            const message = `<div class="client-details">
+                <h4><i class="fas fa-user-check"></i> Client trouvé :</h4>
+                <p><strong>ID:</strong> ${client.id}</p>
+                <p><strong>CIN:</strong> ${client.cin}</p>
+                <p><strong>Nom:</strong> ${client.nom}</p>
+                <p><strong>Email:</strong> ${client.email || 'Non spécifié'}</p>
+            </div>`;
+            afficherMessage('client-result', message, 'info');
+        })
+        .catch(err => {
+            console.error(err);
+            afficherMessage('client-result', 'Aucun client trouvé avec cet ID', 'error');
+        })
+        .finally(() => {
+            searchBtn.innerHTML = originalText;
+            searchBtn.disabled = false;
+        });
+});
+
+// --- Rechercher par nom ---
+document.getElementById("btn-search-name").addEventListener("click", () => {
+    const nom = document.getElementById("search-name").value.trim();
+    if (!nom) {
+        afficherMessage('search-result-name', 'Veuillez entrer un nom à rechercher', 'error');
+        return;
+    }
+    
+    // Afficher un indicateur de chargement
+    const searchBtn = document.getElementById('btn-search-name');
+    const originalText = searchBtn.innerHTML;
+    searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    searchBtn.disabled = true;
+    
+    fetch(API_SEARCH(nom))
+        .then(res => res.json())
+        .then(clients => {
+            if (clients.length === 0) {
+                afficherMessage('search-result-name', 'Aucun client trouvé avec ce nom', 'error');
+            } else {
+                const message = `<div class="search-results">
+                    <h4><i class="fas fa-search"></i> ${clients.length} client(s) trouvé(s) :</h4>
+                    <div class="clients-list">
+                        ${clients.map(c => `
+                            <div class="client-card">
+                                <p><strong>ID:</strong> ${c.id}</p>
+                                <p><strong>CIN:</strong> ${c.cin}</p>
+                                <p><strong>Nom:</strong> ${c.nom}</p>
+                                <p><strong>Email:</strong> ${c.email || 'Non spécifié'}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+                afficherMessage('search-result-name', message, 'info');
+            }
+        })
+        .catch(err => {
+            console.error("Erreur searchByName:", err);
+            afficherMessage('search-result-name', 'Erreur lors de la recherche', 'error');
+        })
+        .finally(() => {
+            searchBtn.innerHTML = originalText;
+            searchBtn.disabled = false;
+        });
+});
+
+// --- Afficher un message ---
+function afficherMessage(elementId, message, type) {
+    const element = document.getElementById(elementId);
+    element.innerHTML = `<div class="result-message result-${type}">${message}</div>`;
+    
+    setTimeout(() => {
+        if (element.innerHTML.includes('result-message')) {
+            element.innerHTML = '';
+        }
+    }, 8000);
+}
+
+// --- Notification toast ---
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 10px;
+        color: white;
+        font-weight: 500;
+        z-index: 1001;
+        min-width: 300px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        animation: slideInRight 0.3s ease;
+    `;
+    
+    if (type === 'success') {
+        notification.style.backgroundColor = '#27ae60';
+        notification.style.borderLeft = '4px solid #2ecc71';
+    } else if (type === 'error') {
+        notification.style.backgroundColor = '#e74c3c';
+        notification.style.borderLeft = '4px solid #c0392b';
+    } else if (type === 'warning') {
+        notification.style.backgroundColor = '#f39c12';
+        notification.style.borderLeft = '4px solid #e67e22';
+        notification.style.color = '#fff';
+    } else {
+        notification.style.backgroundColor = '#3498db';
+        notification.style.borderLeft = '4px solid #2980b9';
+    }
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+    }, 4000);
+}
+
+// Add animations CSS
+function addNotificationStyles() {
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notification-content i {
+            font-size: 1.2rem;
+        }
+        
+        .client-details, .search-results {
+            padding: 10px;
+        }
+        
+        .client-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .clients-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+// --- Initialisation ---
+document.addEventListener('DOMContentLoaded', () => {
+    initModal();
+    addNotificationStyles();
+    fetchClients();
+    
+    // Focus sur le premier champ du formulaire
+    document.getElementById('cin').focus();
+});
